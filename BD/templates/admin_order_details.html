@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}Детали заказа #{{ order.id }} - Админ панель{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin') }}">Админ панель</a></li>
+                    <li class="breadcrumb-item active">Заказ #{{ order.id }}</li>
+                </ol>
+            </nav>
+            
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1>Заказ #{{ order.id }}</h1>
+                <div>
+                    <a href="{{ url_for('admin') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left"></i> Назад
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Товары в заказе</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Товар</th>
+                                    <th>Цена</th>
+                                    <th>Кол-во</th>
+                                    <th>Сумма</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order_items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if item.product_image %}
+                                            <img src="{{ item.product_image }}" alt="{{ item.product_name }}" 
+                                                 style="width: 50px; height: 50px; object-fit: cover; margin-right: 10px;">
+                                            {% endif %}
+                                            <div>
+                                                <strong>{{ item.product_name }}</strong><br>
+                                                <small class="text-muted">ID: {{ item.product_id }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ "%.2f"|format(item.price) }} ₽</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>{{ "%.2f"|format(item.price * item.quantity) }} ₽</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" class="text-end"><strong>Итого:</strong></td>
+                                    <td><strong>{{ "%.2f"|format(order.total_amount) }} ₽</strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Информация о клиенте</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Имя:</strong> {{ order.customer_name }}</p>
+                    <p><strong>Email:</strong> {{ order.customer_email }}</p>
+                    <p><strong>Телефон:</strong> {{ order.customer_phone }}</p>
+                    <p><strong>Адрес:</strong> {{ order.customer_address }}</p>
+                    {% if order.user_id %}
+                    <p><strong>ID пользователя:</strong> {{ order.user_id }}</p>
+                    {% endif %}
+                    <p><strong>Дата заказа:</strong> {{ order.created_at }}</p>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Управление статусом</h5>
+                </div>
+                <div class="card-body">
+                    <form action="{{ url_for('update_order_status', order_id=order.id) }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Статус выполнения:</label>
+                            <select name="status" class="form-select">
+                                <option value="новый" {% if order.status == 'новый' %}selected{% endif %}>Новый</option>
+                                <option value="в обработке" {% if order.status == 'в обработке' %}selected{% endif %}>В обработке</option>
+                                <option value="собран" {% if order.status == 'собран' %}selected{% endif %}>Собран</option>
+                                <option value="передан в доставку" {% if order.status == 'передан в доставку' %}selected{% endif %}>Передан в доставку</option>
+                                <option value="доставлен" {% if order.status == 'доставлен' %}selected{% endif %}>Доставлен</option>
+                                <option value="отменен" {% if order.status == 'отменен' %}selected{% endif %}>Отменен</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Статус оплаты:</label>
+                            <select name="payment_status" class="form-select">
+                                <option value="не оплачен" {% if order.payment_status == 'не оплачен' %}selected{% endif %}>Не оплачен</option>
+                                <option value="оплачен" {% if order.payment_status == 'оплачен' %}selected{% endif %}>Оплачен</option>
+                                <option value="ожидает оплаты" {% if order.payment_status == 'ожидает оплаты' %}selected{% endif %}>Ожидает оплаты</option>
+                                <option value="отмена оплаты" {% if order.payment_status == 'отмена оплаты' %}selected{% endif %}>Отмена оплаты</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-save"></i> Обновить статус
+                        </button>
+                    </form>
+                    
+                    <hr class="my-3">
+                    
+                    <div class="d-grid">
+                        <a href="{{ url_for('delete_order', order_id=order.id) }}" 
+                           class="btn btn-danger" 
+                           onclick="return confirm('Вы уверены, что хотите удалить этот заказ? Это действие необратимо!')">
+                            <i class="fas fa-trash"></i> Удалить заказ
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Дополнительные действия</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('order_tracking', order_id=order.id) }}" 
+                           class="btn btn-outline-info" target="_blank">
+                            <i class="fas fa-eye"></i> Просмотр для клиента
+                        </a>
+                        
+                        <a href="mailto:{{ order.customer_email }}?subject=Заказ%20№{{ order.id }}%20Рай%20Лапок&body=Уважаемый(ая)%20{{ order.customer_name }}," 
+                           class="btn btn-outline-primary">
+                            <i class="fas fa-envelope"></i> Написать клиенту
+                        </a>
+                        
+                        <a href="tel:{{ order.customer_phone }}" class="btn btn-outline-success">
+                            <i class="fas fa-phone"></i> Позвонить клиенту
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge {
+        font-size: 0.85em;
+        padding: 0.35em 0.65em;
+    }
+    
+    .table th {
+        font-weight: 600;
+        background-color: #f8f9fa;
+    }
+    
+    .card {
+        border: 1px solid #e0e0e0;
+        border-radius: 10px;
+    }
+    
+    .card-header {
+        background-color: #f8f9fa;
+        border-bottom: 1px solid #e0e0e0;
+        padding: 1rem 1.25rem;
+    }
+    
+    .card-body {
+        padding: 1.25rem;
+    }
+    
+    .form-select {
+        border-radius: 8px;
+    }
+    
+    .btn {
+        border-radius: 8px;
+    }
+</style>
+{% endblock %}

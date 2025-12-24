@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}Отслеживание заказа - Рай Лапок{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-search fa-4x text-primary mb-4"></i>
+                    <h1 class="mb-4">Отслеживание заказа</h1>
+                    <p class="lead text-muted mb-4">Введите номер вашего заказа, чтобы узнать его статус</p>
+                    
+                    <form method="POST" class="mb-4">
+                        <div class="input-group input-group-lg">
+                            <input type="number" name="order_id" class="form-control" placeholder="Номер заказа" required>
+                            <button type="submit" class="btn btn-primary">Найти</button>
+                        </div>
+                    </form>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        Номер заказа был отправлен на вашу электронную почту после оформления заказа
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

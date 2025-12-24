@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Поиск: {{ query }} - Рай Лапок{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
+                    <li class="breadcrumb-item active">Поиск: "{{ query }}"</li>
+                </ol>
+            </nav>
+            
+            <h1 class="mb-4">Результаты поиска для "{{ query }}"</h1>
+            
+            {% if products %}
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                Найдено товаров: <strong>{{ products|length }}</strong>
+            </div>
+            
+            <div class="row g-4">
+                {% for product in products %}
+                <div class="col-lg-3 col-md-6">
+                    <div class="card product-card h-100">
+                        <img src="{{ product.image or '/static/images/placeholder.jpg' }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ product.name }}</h5>
+                            <p class="card-text text-muted small">{{ product.description[:80] }}...</p>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h5 text-primary">{{ "%.2f"|format(product.price) }} ₽</span>
+                                <span class="badge bg-secondary">{{ product.category_name }}</span>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white">
+                            <form action="{{ url_for('add_to_cart') }}" method="POST" class="d-flex gap-2">
+                                <input type="hidden" name="product_id" value="{{ product.id }}">
+                                <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width: 80px;">
+                                <button type="submit" class="btn btn-primary flex-grow-1">
+                                    <i class="fas fa-cart-plus"></i>
+                                </button>
+                            </form>
+                            <a href="{{ url_for('product', product_id=product.id) }}" class="btn btn-outline-secondary w-100 mt-2">
+                                Подробнее
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-5">
+                <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                <h3 class="text-muted">По вашему запросу ничего не найдено</h3>
+                <p class="text-muted mb-3">Попробуйте изменить поисковый запрос</p>
+                
+                <div class="suggestions mb-4">
+                    <p class="text-muted small mb-2">Популярные запросы:</p>
+                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                        <a href="{{ url_for('search', q='корм') }}" class="btn btn-outline-primary btn-sm">корм</a>
+                        <a href="{{ url_for('search', q='игрушки') }}" class="btn btn-outline-primary btn-sm">игрушки</a>
+                        <a href="{{ url_for('search', q='лакомства') }}" class="btn btn-outline-primary btn-sm">лакомства</a>
+                        <a href="{{ url_for('search', q='клетка') }}" class="btn btn-outline-primary btn-sm">клетка</a>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5>Советы по поиску:</h5>
+                                <ul class="text-start">
+                                    <li>Используйте более простые запросы</li>
+                                    <li>Попробуйте искать по одному слову</li>
+                                    <li>Проверьте правописание</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5>Или перейдите в категории:</h5>
+                                <div class="d-grid gap-2">
+                                    <a href="{{ url_for('category', category_id=1) }}" class="btn btn-outline-success">Собаки</a>
+                                    <a href="{{ url_for('category', category_id=2) }}" class="btn btn-outline-success">Кошки</a>
+                                    <a href="{{ url_for('category', category_id=3) }}" class="btn btn-outline-success">Птицы</a>
+                                    <a href="{{ url_for('category', category_id=4) }}" class="btn btn-outline-success">Грызуны</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <a href="{{ url_for('index') }}" class="btn btn-primary mt-4">На главную</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

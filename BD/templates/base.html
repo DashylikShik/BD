@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Рай Лапок - Зоомагазин{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .hero-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 100px 0;
+        }
+        .category-card {
+            transition: transform 0.3s ease;
+            border: 1px solid #e9ecef;
+        }
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            border-color: #007bff;
+        }
+        .product-card {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+        }
+        .product-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .navbar-brand {
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        .footer {
+            background-color: #2c3e50;
+            color: white;
+            padding: 40px 0;
+        }
+        .badge-cart {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+        }
+        .search-highlight {
+            background-color: #fff3cd;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+        .main-category {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .subcategory-card {
+            border-left: 4px solid #007bff;
+        }
+        .dropdown-submenu {
+            position: relative;
+        }
+        .dropdown-submenu .dropdown-menu {
+            top: 0;
+            left: 100%;
+            margin-top: -6px;
+            margin-left: -1px;
+            display: none;
+        }
+        .dropdown-submenu:hover .dropdown-menu {
+            display: block;
+        }
+        .dropdown-menu-end {
+            right: 0;
+            left: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-paw"></i> Рай Лапок
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('index') }}">Главная</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-bs-toggle="dropdown">
+                            Категории
+                        </a>
+                        <ul class="dropdown-menu">
+                            <!-- Собаки -->
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle" href="{{ url_for('category', category_id=1) }}">
+                                    <i class="fas fa-dog me-2"></i>Собаки
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=5) }}">Корм для собак</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=6) }}">Лакомства для собак</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=7) }}">Игрушки для собак</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=8) }}">Аксессуары для собак</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=9) }}">Уход и гигиена</a></li>
+                                </ul>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            
+                            <!-- Кошки -->
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle" href="{{ url_for('category', category_id=2) }}">
+                                    <i class="fas fa-cat me-2"></i>Кошки
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=10) }}">Корм для кошек</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=11) }}">Лакомства для кошек</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=12) }}">Игрушки для кошек</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=13) }}">Аксессуары для кошек</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=14) }}">Наполнители и туалеты</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=15) }}">Уход и гигиена</a></li>
+                                </ul>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            
+                            <!-- Птицы -->
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle" href="{{ url_for('category', category_id=3) }}">
+                                    <i class="fas fa-dove me-2"></i>Птицы
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=16) }}">Корм для птиц</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=17) }}">Лакомства для птиц</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=18) }}">Клетки и аксессуары</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=19) }}">Игрушки для птиц</a></li>
+                                </ul>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            
+                            <!-- Грызуны -->
+                            <li class="dropdown-submenu">
+                                <a class="dropdown-item dropdown-toggle" href="{{ url_for('category', category_id=4) }}">
+                                    <i class="fas fa-otter me-2"></i>Грызуны
+                                </a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=20) }}">Корм для грызунов</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=21) }}">Лакомства для грызунов</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=22) }}">Клетки и аксессуары</a></li>
+                                    <li><a class="dropdown-item" href="{{ url_for('category', category_id=23) }}">Наполнители</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('tracking_search') }}">Отслеживание заказа</a>
+                    </li>
+                </ul>
+                
+                <!-- Поиск -->
+                <form class="d-flex me-3" action="{{ url_for('search') }}" method="GET">
+                    <input class="form-control me-2" type="search" name="q" placeholder="Поиск товаров..." value="{{ request.args.get('q', '') }}">
+                    <button class="btn btn-outline-light" type="submit">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </form>
+                
+                <!-- Корзина -->
+                <div class="navbar-nav me-3">
+                    <a class="nav-link position-relative" href="{{ url_for('cart') }}">
+                        <i class="fas fa-shopping-cart"></i> Корзина
+                        {% if session.get('cart') %}
+                            <span class="badge bg-primary badge-cart">
+                                {{ session.cart|length }}
+                            </span>
+                        {% endif %}
+                    </a>
+                </div>
+                
+                <!-- Аутентификация -->
+                <div class="navbar-nav">
+                    {% if is_user_logged_in() %}
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                <i class="fas fa-user"></i> {{ session.username }}
+                                {% if is_user_admin() %}
+                                    <span class="badge bg-danger ms-1">Admin</span>
+                                {% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                {% if is_user_admin() %}
+                                    <li><a class="dropdown-item" href="{{ url_for('admin') }}">
+                                        <i class="fas fa-cog me-2"></i>Панель администратора
+                                    </a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                {% endif %}
+                                <li><a class="dropdown-item" href="{{ url_for('logout') }}">
+                                    <i class="fas fa-sign-out-alt me-2"></i>Выйти
+                                </a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <a class="nav-link" href="{{ url_for('login') }}">
+                            <i class="fas fa-sign-in-alt me-1"></i>Вход
+                        </a>
+                        <a class="nav-link" href="{{ url_for('register') }}">
+                            <i class="fas fa-user-plus me-1"></i>Регистрация
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Сообщения -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Основной контент -->
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Футер -->
+    <footer class="footer mt-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5><i class="fas fa-paw"></i> Рай Лапок</h5>
+                    <p>Ваш надежный партнер в заботе о домашних питомцах. Качественные товары по доступным ценам.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Контакты</h5>
+                    <p><i class="fas fa-phone"></i> +7 (999) 123-45-67</p>
+                    <p><i class="fas fa-envelope"></i> info@ray-lapok.ru</p>
+                    <p><i class="fas fa-map-marker-alt"></i> г. Москва, ул. Пушкинская, д. 15</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Мы в соцсетях</h5>
+                    <div class="social-links">
+                        <a href="#" class="text-light me-3"><i class="fab fa-vk fa-2x"></i></a>
+                        <a href="#" class="text-light me-3"><i class="fab fa-telegram fa-2x"></i></a>
+                        <a href="#" class="text-light"><i class="fab fa-instagram fa-2x"></i></a>
+                    </div>
+                </div>
+            </div>
+            <hr class="bg-light">
+            <div class="text-center">
+                <p>&copy; 2025 Рай Лапок. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Обновление количества в корзине
+        function updateQuantity(productId, quantity) {
+            if (quantity <= 0) {
+                if (confirm('Удалить товар из корзины?')) {
+                    document.getElementById('quantity-' + productId).value = 0;
+                    document.getElementById('update-form-' + productId).submit();
+                }
+            } else {
+                document.getElementById('update-form-' + productId).submit();
+            }
+        }
+
+        // Активация dropdown при наведении для десктопов
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdowns = document.querySelectorAll('.dropdown-submenu');
+            
+            dropdowns.forEach(dropdown => {
+                dropdown.addEventListener('mouseenter', function() {
+                    if (window.innerWidth > 992) { // Только для десктопов
+                        this.querySelector('.dropdown-menu').style.display = 'block';
+                    }
+                });
+                
+                dropdown.addEventListener('mouseleave', function() {
+                    if (window.innerWidth > 992) {
+                        this.querySelector('.dropdown-menu').style.display = 'none';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+<style>
+    .badge {
+        font-size: 0.85em;
+        padding: 0.35em 0.65em;
+    }
+    
+    .table th {
+        font-weight: 600;
+        background-color: #f8f9fa;
+    }
+    
+    .btn-group-sm > .btn {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+    }
+</style>

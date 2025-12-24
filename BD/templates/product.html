@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Рай Лапок{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Главная</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('category', category_id=product.category_id) }}">{{ product.category_name }}</a></li>
+                    <li class="breadcrumb-item active">{{ product.name }}</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-6">
+            <img src="{{ product.image or '/static/images/placeholder.jpg' }}" class="img-fluid rounded" alt="{{ product.name }}" style="max-height: 500px; width: 100%; object-fit: cover;">
+        </div>
+        
+        <div class="col-md-6">
+            <h1 class="display-5">{{ product.name }}</h1>
+            <p class="text-muted lead">{{ product.category_name }}</p>
+            
+            <div class="mb-4">
+                <span class="h2 text-primary">{{ "%.2f"|format(product.price) }} ₽</span>
+                <span class="badge {% if product.stock > 0 %}bg-success{% else %}bg-danger{% endif %} ms-2">
+                    {% if product.stock > 0 %}В наличии ({{ product.stock }} шт.){% else %}Нет в наличии{% endif %}
+                </span>
+            </div>
+            
+            <p class="mb-4">{{ product.description }}</p>
+            
+            {% if product.stock > 0 %}
+            <form action="{{ url_for('add_to_cart') }}" method="POST" class="mb-4">
+                <input type="hidden" name="product_id" value="{{ product.id }}">
+                <div class="row g-3 align-items-center">
+                    <div class="col-auto">
+                        <label for="quantity" class="col-form-label">Количество:</label>
+                    </div>
+                    <div class="col-auto">
+                        <input type="number" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock }}" class="form-control" style="width: 100px;">
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-cart-plus"></i> Добавить в корзину
+                        </button>
+                    </div>
+                </div>
+            </form>
+            {% endif %}
+            
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-info-circle text-primary"></i> Информация о доставке</h5>
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-shipping-fast text-success"></i> Бесплатная доставка от 2000 ₽</li>
+                        <li><i class="fas fa-clock text-warning"></i> Доставка за 1-3 дня</li>
+                        <li><i class="fas fa-undo text-info"></i> Легкий возврат в течение 14 дней</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

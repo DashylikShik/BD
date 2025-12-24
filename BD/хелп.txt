@@ -1,0 +1,15 @@
+командная строка:
+C:\Users\Пользователь>pip install flask
+C:\Users\Пользователь>cd Desktop
+C:\Users\Пользователь\Desktop>cd BD
+C:\Users\Пользователь\Desktop\BD>python app.py
+
+http://localhost:5000/add_tour
+
+
+
+pip install sqlite3-to-mysql
+C:\Users\Пользователь>cd desktop
+C:\Users\Пользователь\Desktop>cd Bd
+C:\Users\Пользователь\Desktop\BD>sqlite3mysql -f petshop.db -d petshop -u root -h localhost
+
